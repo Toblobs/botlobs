@@ -24,6 +24,9 @@ from typing import Tuple
 
 DEFAULT_COLOR = discord.Color.from_rgb(183, 117, 219)
 
+LAST_UPDATED = int(os.getenv("LAST_UPDATED", "0"))
+
+
 load_dotenv("secrets.env")
 BOT_TOKEN = os.getenv("BOT_TOKEN")
 GUILD_ID = os.getenv("GUILD_ID")

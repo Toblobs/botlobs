@@ -136,7 +136,7 @@ async def send_bot_status(bot, guild, channel, uptime):
     e.set_author(name = f"BotLobs", icon_url = bot.user.display_avatar.url) # type: ignore
     
     e.description = f"""An open source Discord bot, written to power The Toblobs Lounge.\n## __Bot Information__
-    > - **Current Version**: `v{VERSION}` (last updated <t:1774051200:R>)
+    > - **Current Version**: `v{VERSION}` (last updated <t:{LAST_UPDATED}:R>)
     > - **Codebase**: {GITHUB_LINK}
     > - **Documentation & Help**: *Coming soon...*
     ## __Program Information__
@@ -1354,7 +1354,7 @@ class GeneralCommands(commands.Cog):
                 e.set_author(name = f"BotLobs", icon_url = self.bot.user.display_avatar.url) # type: ignore
 
                 e.description = f"""An open source Discord bot, written to power The Toblobs Lounge.\n## __Bot Information__
-        > - **Current Version**: `v{VERSION}` (last updated <t:1774051200:R>)
+        > - **Current Version**: `v{VERSION}` (last updated <t:{LAST_UPDATED}:R>)
         > - **Codebase**: {GITHUB_LINK}
         > - **Documentation & Help**: *Coming soon...*
         ## __Program Information__
@@ -1425,7 +1425,7 @@ class GeneralCommands(commands.Cog):
         e.set_author(name = f"BotLobs", icon_url = self.bot.user.display_avatar.url) # type: ignore
         
         e.description = f"""An open source Discord bot, written to power The Toblobs Lounge.\n## __Bot Information__
-        > - **Current Version**: `v{VERSION}` (last updated <t:1774051200:R>)
+        > - **Current Version**: `v{VERSION}` (last updated <t:{LAST_UPDATED}:R>)
         > - **Codebase**: {GITHUB_LINK}
         > - **Documentation & Help**: *Coming soon...*
         ## __Program Information__
