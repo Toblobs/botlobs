@@ -163,14 +163,18 @@ class TobsCommands(commands.Cog):
 
         elif action.value == "restart":
             
+            unit_name = f"botlobs-discord-restart-{interaction.id}"
+
             await interaction.followup.send(embed = basic_embed(title = "Botlobs", description = "Restarting Botlobs...", bot = self.bot), ephemeral = True)
-            await asyncio.create_subprocess_exec("systemd-run", "--unit=botlobs-discord-restart", "--on-active=2s", "/usr/bin/systemctl", "restart", "botlobs")
+            await asyncio.create_subprocess_exec("systemd-run", f"--unit={unit_name}", "--on-active=2s", "/usr/bin/systemctl", "restart", "botlobs")
             return
 
         elif action.value == "update":
             
+            unit_name = f"botlobs-discord-update-{interaction.id}"
+
             await interaction.followup.send(embed = basic_embed(title = "Botlobs", description = "Pulling the latest version from GitHub and restarting Botlobs...", bot = self.bot), ephemeral = True)
-            await asyncio.create_subprocess_exec("systemd-run", "--unit=botlobs-discord-update", "--on-active=2s", "/usr/local/bin/update-botlobs")
+            await asyncio.create_subprocess_exec("systemd-run", f"--unit={unit_name}", "--on-active=2s", "/usr/local/bin/update-botlobs")
             return
 
     """
