@@ -121,12 +121,24 @@ class TobsCommands(commands.Cog):
     @app_commands.choices(action = [app_commands.Choice(name = "Restart", value = "restart"), app_commands.Choice(name = "Update", value = "update"), app_commands.Choice(name = "Logs", value = "logs"),])
     async def bot(self, interaction: discord.Interaction, action: app_commands.Choice[str], lines: int = 30):
         
-        guild = self.bot.get_guild(int(GUILD_ID)) # type: ignore
-        toblobs_role = guild.get_role(TOBLOBS_ROLE)
+        guild = self.bot.get_guild(int(GUILD_ID))
+        toblobs_role = guild.get_role(TOBLOBS_ROLE) # type: ignore
 
-        if not TOBLOBS_ROLE in interaction.user.roles: # type: ignore
-            await interaction.followup.send(embed = basic_embed(title = "Error Encountered!", description = f"This command is reserved for {toblobs_role.mention}.", bot = self.bot), ephemeral = True, allowed_mentions = discord.AllowedMentions(roles = True)) # type: ignore
+        if not toblobs_role in interaction.user.roles: # type: ignore
+
+            await interaction.response.send_message(
+                embed = basic_embed(
+                    title = "Error Encountered!",
+                    description = f"This command is reserved for {toblobs_role.mention}.",
+                    bot = self.bot
+                ),
+                ephemeral = True,
+                allowed_mentions = discord.AllowedMentions(roles = True)
+            )
+
             return
+
+        await interaction.response.defer(ephemeral = True)
 
         lines = max(1, min(lines, 100))
 
