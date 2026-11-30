@@ -115,6 +115,53 @@ class TobsCommands(commands.Cog):
             
             await interaction.followup.send(embed = basic_embed(title = "Daily Statuses", description = f"Status updated.", bot = self.bot), ephemeral = True) # type: ignore        
     
+    # /bot
+    @app_commands.command(name = "bot", description = "Manage the Botlobs container and service.")
+    @app_commands.describe(action = "Restart, update or view logs for the bot.", lines = "Number of lines to display, max 100.")
+    @app_commands.choices(action = [app_commands.Choice(name = "Restart", value = "restart"), app_commands.Choice(name = "Update", value = "update"), app_commands.Choice(name = "Logs", value = "logs"),])
+    async def bot(self, interaction: discord.Interaction, action: app_commands.Choice[str], lines: int = 30):
+        
+        guild = self.bot.get_guild(int(GUILD_ID)) # type: ignore
+        toblobs_role = guild.get_role(TOBLOBS_ROLE)
+
+        if not TOBLOBS_ROLE in interaction.user.roles: # type: ignore
+            await interaction.followup.send(embed = basic_embed(title = "Error Encountered!", description = f"This command is reserved for {toblobs_role.mention}.", bot = self.bot), ephemeral = True, allowed_mentions = discord.AllowedMentions(roles = True)) # type: ignore
+            return
+
+        lines = max(1, min(lines, 100))
+
+        if action.value == "logs":
+        
+            process = await asyncio.create_subprocess_exec("journalctl", "-u", "botlobs", "-n", str(lines), "--no-pager", "-o", "cat", stdout = asyncio.subprocess.PIPE, stderr = asyncio.subprocess.PIPE)
+            stdout, stderr = await process.communicate()
+
+            if process.returncode != 0:
+                
+                error = stderr.decode(errors = "replace")
+                await interaction.followup.send(embed = basic_embed(title = "Error Encountered!", description = f"Could not retrieve Botlobs logs.\n\n```text\n{error[:3000]}\n```", bot = self.bot), ephemeral = True) 
+                return
+
+            logs = stdout.decode(errors = "replace").strip()
+            if not logs: logs = "No log entries found."
+            logs = logs[-3500:]
+
+            await interaction.followup.send(embed = basic_embed(title = "Botlobs Logs", description = f"Latest **{lines}** journal entries:\n\n```text\n{logs}\n```", bot = self.bot), ephemeral = True)
+
+            return
+
+        elif action.value == "restart":
+            
+            await interaction.followup.send(embed = basic_embed(title = "Botlobs", description = "Restarting Botlobs...", bot = self.bot), ephemeral = True)
+            await asyncio.create_subprocess_exec("systemd-run", "--unit=botlobs-discord-restart", "--on-active=2s", "/usr/bin/systemctl", "restart", "botlobs")
+            return
+
+        elif action.value == "update":
+            
+            await interaction.followup.send(embed = basic_embed(title = "Botlobs", description = "Pulling the latest version from GitHub and restarting Botlobs...", bot = self.bot), ephemeral = True)
+            await asyncio.create_subprocess_exec("systemd-run", "--unit=botlobs-discord-update", "--on-active=2s", "/usr/local/bin/update-botlobs")
+            return
+
+    """
     # /restart
     @app_commands.command(name = "restart", description = "Restart the bot.")
     @app_commands.describe(send_embeds = "Send the startup embeds in relevant channels.")
@@ -203,7 +250,9 @@ class TobsCommands(commands.Cog):
             
             # ---
             await interaction.followup.send(embed = basic_embed(title = "Reset", description = f"Bot reset.", bot = self.bot), ephemeral = True) # type: ignore        
-    
+    """
+
+
 async def import_dates():
     
     timestamps = list(range(1681603200 + 86400, 1773705600 + (2 * 86400), 86400))
