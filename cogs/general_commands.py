@@ -169,7 +169,6 @@ class GeneralCommands(commands.Cog):
 
     def parse_colors(self, text: str, max_colors: int = 8) -> List[str]:
         
-
         HEX_PATTERN = re.compile(r"^#?([0-9A-Fa-f]{6})$")
         
         text = text.strip()
@@ -254,8 +253,8 @@ class GeneralCommands(commands.Cog):
             
             e = discord.Embed(title = "Help Pages", color = DEFAULT_COLOR, timestamp = datetime.now())
             e.set_author(name = f"BotLobs", icon_url = self.bot.user.display_avatar.url) # type: ignore
-
-            file = discord.File(HELP_PAGES_FOLDER + rf"\page-{page:02}.png", filename = "helppage.png")
+            
+            file = discord.File(HELP_PAGES_FOLDER / f"page-{page:02}.png", filename = "helppage.png")
             e.set_image(url = "attachment://helppage.png")
             
             e.description = "Browse the help pages."
@@ -719,7 +718,8 @@ class GeneralCommands(commands.Cog):
 
             await interaction.response.send_message(embed = e, allowed_mentions = discord.AllowedMentions(users = True))
 
-    # /suggest
+    # /suggest (deprecated @ 0.2.1)
+    """
     @app_commands.command(name = 'suggest', description = "A temporary command allowing one to suggest an idea to the staff.")
     async def suggest(self, interaction: discord.Interaction):
     
@@ -748,7 +748,8 @@ class GeneralCommands(commands.Cog):
                 await interaction.response.send_message(embed = basic_embed(title = "Suggestion Form", description = f"Suggestion sent.", bot = self.bot), ephemeral = True)
             
         await interaction.response.send_modal(SuggestionModal(bot = self.bot))
-            
+    """
+
     # /remind
     @app_commands.command(name = "remind", description = "Sets a reminder that can be reoccuring.")
     @app_commands.describe(time = "How long until the reminder triggers", message = "Message to send along with reminder, optional", repeat = "How long until the reminder repeats, optional", channel = "Channel to send the reminder to, optional")
@@ -867,7 +868,8 @@ class GeneralCommands(commands.Cog):
             
           await interaction.response.send_message(embed = e)  
      
-    # /convert
+    # /convert (deprecated @ 0.2.1)
+    """
     @app_commands.command(name = "convert", description = "Convert anything to anything, powered by p2r3/convert.")
     @app_commands.describe(input = "The input file to convert", output = "The output format to convert to.")
     async def convert(self, interaction: discord.Interaction, input: discord.Attachment, output: str):
@@ -924,7 +926,7 @@ class GeneralCommands(commands.Cog):
         uid = str(uuid.uuid4())
         
         input_ext = input.filename.split('.')[-1]
-        input_path = CONVERT_PATH + fr"\{uid}.{input_ext}"
+        input_path = CONVERT_PATH + fr"/{uid}.{input_ext}"
         output_path = None
         
         try:
@@ -957,8 +959,10 @@ class GeneralCommands(commands.Cog):
             return
         
         finally: cleanup(input_path, output_path)
-              
-    # /edit-image
+    """
+
+    # /edit-image (deprecated @ 0.2.1)
+    """
     @app_commands.command(name = "edit-image", description = "Edit an image by adding some filters.")
     @app_commands.describe(input = "The input image to edit", value = "The value to operate on", operation = "What type of editing operation to do.")
     @app_commands.choices(operation = [app_commands.Choice(name = "Blur Image", value = "blur"),
@@ -1025,7 +1029,7 @@ class GeneralCommands(commands.Cog):
             await interaction.followup.send(embed = basic_embed(title = "Error Encountered!", description = f"File type must be one of `png`, `jpg`, `jpeg` or `webp`.", bot = self.bot), ephemeral = True, allowed_mentions = discord.AllowedMentions(roles = True)) # type: ignore
             return
             
-        input_path = CONVERT_PATH + fr"\{uid}.{input_ext}"
+        input_path = CONVERT_PATH + fr"/{uid}.{input_ext}"
         output_path = None
         
         try:
@@ -1058,7 +1062,8 @@ class GeneralCommands(commands.Cog):
             return
         
         finally: cleanup(input_path, output_path)
-            
+    """
+    
     # /color
     @app_commands.command(name = 'color', description = "Show a hex color or gradient of sequence of colors.")
     @app_commands.describe(hexes = "Either a single hex like #0f0f0f, or formatted in a comma-separated list like [#0f0f0f,#1f1f1f]")

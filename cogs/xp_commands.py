@@ -278,8 +278,10 @@ class XPCommands(commands.Cog):
     
     ### generally used submodules
     def get_frozen_xp(self, member_id: int) -> int:
+        
+        FROZEN_PATH = BASE_DIR / "database" / "frozen-xp.txt"
 
-        with open(r"C:\Users\Tobil\Documents\botlobs\database\frozen-xp.txt") as f:
+        with open(FROZEN_PATH) as f:
 
             for line in f:
 
@@ -1013,14 +1015,16 @@ class XPCommands(commands.Cog):
         e.set_image(url = await upload_asset(self.bot, file))
         await interaction.response.send_message(embed = e)
 
-    # /prestige-shop
+    # /prestige-shop (deprecated @ 0.2.1)
+    """
     @app_commands.command(name = "prestige-shop", description = "Purchase an item from the prestige shop.")
     @app_commands.describe(item = "The item to purchase from the shop.")
     async def prestige_shop(self, interaction: discord.Interaction, item: str = ""):
         
         await interaction.response.send_message(embed = basic_embed(title = "Try Again Later...", description = f"This command is under development along with the prestige system, for a future version. Check back soon!", bot = self.bot), ephemeral = True) # type: ignore
         return
-
+    """
+    
     # /black-tie
     @app_commands.command(name = "black-tie", description = "See your progress towards Black Tie.")
     @app_commands.describe(member = "The member to get black tie infomation of", sync = "Optional sync of roles through this command")
@@ -1075,7 +1079,9 @@ class XPCommands(commands.Cog):
                 roles_str += "\n"
 
                 for role in roles_list:
-                           
+                    
+                    if not role: continue
+
                     roles_str += f"> {role.mention} | {"✅" if role in member.roles else "❌"} {" (**custom**)" if role.id in customs else ""}\n" # type: ignore
                     if role in member.roles: count += 1
                     if role in customs: extras += 1 

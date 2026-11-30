@@ -195,7 +195,8 @@ class FunCommands(commands.Cog):
     
     ### commands
     
-    # /topic
+    # /topic (deprecated @ 0.2.1)
+    """
     @app_commands.command(name = "topic", description = "Suggest a topic to talk about.")
     @app_commands.describe(category = "The category of topic to find, some will involve API calls")
     @app_commands.choices(category = [app_commands.Choice(name = "Random Category", value = "any"),
@@ -271,7 +272,8 @@ class FunCommands(commands.Cog):
 
         description = await get_embed_details(value) 
         await interaction.followup.send(embed = basic_embed(title = "Topic for Discussion", description = description, bot = self.bot))
-        
+    """
+
     # /two-o-four-eight
     @app_commands.command(name = "two-o-four-eight", description = "Play a game of 2048.")
     async def two_o_four_eight(self, interaction: discord.Interaction):
@@ -623,7 +625,8 @@ class FunCommands(commands.Cog):
 
         await interaction.response.send_message(embed = e, view = view, file = file)        
     
-    # /quote
+    # /quote (deprecated @0.2.1)
+    """
     @app_commands.command(name = "quote", description = "Search or add to the quote bank.")
     @app_commands.describe(member = "The member to get a random quote from, optional", add = "The link of the message to add, optional")
     async def quote(self, interaction: discord.Interaction, member: discord.Member | None = None, add: str = ""):
@@ -762,8 +765,10 @@ class FunCommands(commands.Cog):
             
             e.set_image(url = await upload_asset(self.bot, file))
             await interaction.followup.send(embed = e)
-        
-    # /tierlist
+    """
+    
+    # /tierlist (deprecated @ 0.2.1)
+    """
     @app_commands.command(name = "tierlist", description = "Generate a tierlist in the format of Tiermaker.")
     @app_commands.describe(live = "Toggles live mode and static mode, live mode is recommended for basic use. Overrides items, optional", tiers = "A comma seperared list of the list tiers and their color, like [[S, #1f1f1f], [A, #1fa80d]], or if using default colors just the tiers, like [[S], [A]]", items = "A comma-seperated list of message IDs like [[ID-A, ID-B], [ID-C, ID-D]], where each sublist is a tier", default_names = "Whether to use default tier names S-Z overriding tiers argument, optional", default_colors = "Whether to use default tier colors from tiermaker overriding tiers argument, optional")
     async def tierlist(self, interaction: discord.Interaction, live: bool = True, items: str = "", tiers: str = "", default_names: bool = True, default_colors: bool = True):
@@ -981,7 +986,9 @@ class FunCommands(commands.Cog):
             self.wakeup.set() 
                                     
             self.live_tierlists[interaction.user.id] = {"channel": interaction.channel.id, "tiers": _tiers, "constants": constants, "expiry": expiry_timestamp, "reminder": reminder_id}
-        
+    """
+
+    """
     @commands.Cog.listener()
     async def on_message(self, message: discord.Message):
         
@@ -1139,8 +1146,10 @@ class FunCommands(commands.Cog):
             case _:
                 
                 return
-                    
-    # /event
+    """
+    
+    # /event (deprecated @ 0.2.1)
+    """
     @app_commands.command(name = "event", description = "Create a community server event.")
     async def event(self, interaction: discord.Interaction):
         
@@ -1260,8 +1269,10 @@ class FunCommands(commands.Cog):
                 await interaction.response.send_message(embed = basic_embed(title = "Event Form", description = f"Event created.", bot = self.bot), ephemeral = True)
         
         await interaction.response.send_modal(EventModal(bot = self.bot, wakeup = self.wakeup)) 
-        
-    # /play
+    """
+
+    # /play (deprecated @ 0.2.1)
+    """
     @app_commands.command(name = "play", description = "Stream a music song in VC.")
     @app_commands.describe(query = "The song to look for. Can be a Spotify link.")
     async def play(self, interaction: discord.Interaction, query: str):
@@ -1324,8 +1335,10 @@ class FunCommands(commands.Cog):
             await interaction.followup.send(embed = basic_embed(title="🎵 Queued", description=f"Added **{song.title}** to the queue.", bot = self.bot))
         
         await player.queue.put(song)
-    
-    # /controller
+    """
+
+    # /controller (deprecated @ 0.2.1)
+    """
     @app_commands.command(name = "controller", description = "Get the music controller.")
     async def controller(self, interaction: discord.Interaction):
         
@@ -1349,8 +1362,10 @@ class FunCommands(commands.Cog):
         
         for r in CONTROLS: await msg.add_reaction(r)
         await player.update_controller()
-        
-    # /remove
+    """
+
+    # /remove (deprecated @ 0.2.1)
+    """
     @app_commands.command(name = "remove", description = "Remove a song from the queue.")
     @app_commands.describe(index = "Position of the song in the queue.")
     async def remove(self, interaction: discord.Interaction, index: int):
@@ -1432,6 +1447,6 @@ class FunCommands(commands.Cog):
                 else: await channel.send(embed = basic_embed(title = "🎵 Music Controller", description = "\n".join(f"{i+1}. {s.title}" for i, s in enumerate(items)), bot = self.bot)) # type: ignore
                 
         await message.remove_reaction(payload.emoji, member) # type: ignore
-
+    """
         
         

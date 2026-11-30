@@ -2,6 +2,9 @@
 
 from .__init__ import *
 
+from pathlib import Path
+BASE_DIR = Path(__file__).resolve().parent
+
 import time
 import discord
 from discord.ext import commands
@@ -280,7 +283,9 @@ async def process_message(message: discord.Message, bot: commands.Bot):
 
 async def import_xp():
 
-    with open(r"C:\Users\Tobil\Documents\botlobs\database\frozen-xp.txt") as f:
+    FROZEN_PATH = BASE_DIR / "database" / "frozen-xp.txt"
+
+    with open(FROZEN_PATH) as f:
 
         for line in f:
 

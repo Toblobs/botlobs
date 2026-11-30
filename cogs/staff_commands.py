@@ -680,7 +680,8 @@ class StaffCommands(commands.Cog):
                 await locked_channel.send(embed = basic_embed(title = "Channel Unlocked", description = "🔓 Channel unlocked.", bot = self.bot))
                 await reminders.delete_reminder(int(a[0]))
 
-    # /quote-bank
+    # /quote-bank (deprecated @ 0.2.1)
+    """
     @app_commands.command(name = "quote-bank", description = "Search or modify the quote bank.")
     @app_commands.describe(member = "The member to show all quotes for, optional", remove = "The message ID to remove a quote from, optional")
     async def quote_bank(self, interaction: discord.Interaction, member: discord.Member | None = None, remove: str = ""):
@@ -723,7 +724,7 @@ class StaffCommands(commands.Cog):
             await quotes.delete_quote(int(remove))
             
             await interaction.followup.send(embed = basic_embed(title = "Quote Bank", description = f"Quote with ID `{int(remove)}` has been removed from the database.", bot = self.bot)) # type: ignore
-            
+    """
             
     # /custom-set
     @app_commands.command(name = "custom-set", description = "Create or remove custom roles.")
@@ -755,7 +756,10 @@ class StaffCommands(commands.Cog):
 
                 try:
 
-                    hexes_list = gen_cog.parse_colors(hexes, max_colors = 2) # type: ignore
+                    if hexes: hexes_list = gen_cog.parse_colors(hexes, max_colors = 2) # type: ignore
+                    elif role: hexes_list = [f"{role.color.value:06X}"]
+                    else: hexes_list = []
+
 
                     if not ("ENHANCED_ROLE_COLORS" in interaction.guild.features) and len(hexes_list) > 1: # type: ignore
                         await interaction.response.send_message(embed = basic_embed(title = "Error Encountered!", description = f"The server currently doesn't have gradient roles unlocked. Please input a single hex.", bot = self.bot), ephemeral = True, allowed_mentions = discord.AllowedMentions(roles = True)) # type: ignore
@@ -804,8 +808,10 @@ class StaffCommands(commands.Cog):
                     return
                 
                 try:
-
-                    hexes_list = gen_cog.parse_colors(hexes, max_colors = 2) # type: ignore
+                    
+                    if hexes: hexes_list = gen_cog.parse_colors(hexes, max_colors = 2) # type: ignore
+                    elif role: hexes_list = [f"{role.color.value:06X}"]
+                    else: hexes_list = []
 
                 except ValueError as e:
 

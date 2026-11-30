@@ -3,6 +3,7 @@
 import os
 import io
 import re
+from socketserver import BaseRequestHandler
 
 import discord
 from datetime import datetime
@@ -12,6 +13,9 @@ from discord.ext import commands
 import numpy
 
 from dotenv import load_dotenv
+
+from pathlib import Path
+BASE_DIR = Path(__file__).resolve().parent.parent
 
 from .utils.embeds import basic_embed
 from PIL import Image
@@ -35,7 +39,7 @@ BOT_LOGS_CHANNEL = 1140063993034199091
 
 ASSET_CHANNEL_ID = 1479089948215742464
 
-HELP_PAGES_FOLDER = r"C:\Users\Tobil\Documents\botlobs\help-pages"
+HELP_PAGES_FOLDER = BASE_DIR / "help-pages"
 
 async def upload_asset(bot: commands.Bot, file: discord.File):
 

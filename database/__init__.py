@@ -5,14 +5,17 @@ import re
 from datetime import datetime
 from dateutil import relativedelta
 
-
+from pathlib import Path
 import os
 import asyncio
 import aiosqlite
 from dotenv import load_dotenv
 
 DATABASE_COMMIT_COOLDOWN = 10
-DATABASE_PATH = r"C:\Users\Tobil\Documents\botlobs\database\data\botlobs.db"
+
+BASE_DIR = Path(__file__).resolve().parent
+
+DATABASE_PATH = BASE_DIR / "data" / "botlobs.db"
 
 XP_ENABLED = True
 
