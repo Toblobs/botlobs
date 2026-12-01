@@ -42,7 +42,7 @@ class TobsCommands(commands.Cog):
         self.reaction_views = [views[1], views[2], views[3], views[4], views[5]]
         
     ### generally used submodule
-    def generate_progress_bar(self, percent: float, size: Tuple[int, int] = (512, 32)) -> io.BytesIO
+    def generate_progress_bar(self, percent: float, size: Tuple[int, int] = (512, 32)) -> io.BytesIO:
 
         gen_cog = self.bot.get_cog("GeneralCommands")
         
