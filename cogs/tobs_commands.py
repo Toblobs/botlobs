@@ -36,7 +36,7 @@ class TobsCommands(commands.Cog):
     
     def __init__(self, bot: commands.Bot, wakeup: asyncio.Event, views):
         
-        self.bot = bot
+        self.bot = bot # type: ignore
         self.wakeup = wakeup
         self.intro_view = views[0]
         self.reaction_views = [views[1], views[2], views[3], views[4], views[5]]
@@ -44,7 +44,7 @@ class TobsCommands(commands.Cog):
     ### generally used submodule
     def generate_progress_bar(self, percent: float, size: Tuple[int, int] = (512, 32)) -> io.BytesIO:
 
-        gen_cog = self.bot.get_cog("GeneralCommands")
+        gen_cog = self.bot.get_cog("GeneralCommands") # type: ignore
         
         width, height = size
         
@@ -167,14 +167,14 @@ class TobsCommands(commands.Cog):
             if process.returncode != 0:
                 
                 error = stderr.decode(errors = "replace")
-                await interaction.followup.send(embed = basic_embed(title = "Error Encountered!", description = f"Could not retrieve Botlobs logs.\n\n```text\n{error[:3000]}\n```", bot = self.bot)) 
+                await interaction.followup.send(embed = basic_embed(title = "Error Encountered!", description = f"Could not retrieve Botlobs logs.\n\n```text\n{error[:3000]}\n```", bot = self.bot)) # type: ignore 
                 return
 
             logs = stdout.decode(errors = "replace").strip()
             if not logs: logs = "No log entries found."
             logs = logs[-3500:]
 
-            await interaction.followup.send(embed = basic_embed(title = "Botlobs Logs", description = f"Latest **{lines}** journal entries:\n\n```text\n{logs}\n```", bot = self.bot))
+            await interaction.followup.send(embed = basic_embed(title = "Botlobs Logs", description = f"Latest **{lines}** journal entries:\n\n```text\n{logs}\n```", bot = self.bot)) # type: ignore
 
             return
 
@@ -182,7 +182,7 @@ class TobsCommands(commands.Cog):
             
             unit_name = f"botlobs-discord-restart-{interaction.id}"
 
-            await interaction.followup.send(embed = basic_embed(title = "Botlobs", description = "Restarting Botlobs...", bot = self.bot), ephemeral = True)
+            await interaction.followup.send(embed = basic_embed(title = "Botlobs", description = "Restarting Botlobs...", bot = self.bot), ephemeral = True) # type: ignore
             await asyncio.create_subprocess_exec("systemd-run", f"--unit={unit_name}", "--on-active=2s", "/usr/bin/systemctl", "restart", "botlobs")
             return
 
@@ -190,7 +190,7 @@ class TobsCommands(commands.Cog):
             
             unit_name = f"botlobs-discord-update-{interaction.id}"
 
-            await interaction.followup.send(embed = basic_embed(title = "Botlobs", description = "Pulling the latest version from GitHub and restarting Botlobs...", bot = self.bot))
+            await interaction.followup.send(embed = basic_embed(title = "Botlobs", description = "Pulling the latest version from GitHub and restarting Botlobs...", bot = self.bot)) # type: ignore
             await asyncio.create_subprocess_exec("systemd-run", f"--unit={unit_name}", "--on-active=2s", "/usr/local/bin/update-botlobs")
             return
 
@@ -199,7 +199,7 @@ class TobsCommands(commands.Cog):
     @app_commands.describe(send_embeds = "Send the startup embeds in relevant channels.")
     async def metrics_flush(self, interaction: discord.Interaction, send_embeds: bool = True):
         
-        guild = self.bot.get_guild(int(GUILD_ID))
+        guild = self.bot.get_guild(int(GUILD_ID)) # type: ignore
         toblobs_role = guild.get_role(TOBLOBS_ROLE) # type: ignore
 
         if not toblobs_role in interaction.user.roles: # type: ignore
@@ -208,7 +208,7 @@ class TobsCommands(commands.Cog):
                 embed = basic_embed(
                     title = "Error Encountered!",
                     description = f"This command is reserved for {toblobs_role.mention}.",
-                    bot = self.bot
+                    bot = self.bot # type: ignore
                 ),
                 ephemeral = True,
                 allowed_mentions = discord.AllowedMentions(roles = True)
@@ -224,7 +224,7 @@ class TobsCommands(commands.Cog):
             
             e = basic_embed(title = "Set Your Introduction",
                             description = "Welcome to the server!\nThis is where you can set your introduction (you can also use `/introduce` manually). In the form, add your:\n> - **About Me** with some basic info about yourself.\n> - **Birthdate** in the format (DD-MM), like `24-07`.\n> - **Country** being a Unicode country emoji, check out [Emojipedia](https://emojipedia.org/flag-united-kingdom) as an example.\nTo set the introduction, just click on the button below.",
-                            bot = self.bot
+                            bot = self.bot # type: ignore
             )
             
             await metrics_channel.send(content = "", file = discord.File(BANNER_PATH  / "introductions-banner-wide.png")) # type: ignore     
@@ -258,27 +258,27 @@ class TobsCommands(commands.Cog):
             
             e_1 = basic_embed(title = "Announcements Roles",
                             description = f"Press the {get_emoji("miscannouncements")} button for {misc_role.mention} in {misc_channel.mention} about minor pieces of news or achievements by server members.\n\nPress the {get_emoji("eventannouncements")} button for {event_role.mention} in {events_channel.mention} for keeping up to date with official server events and giveaways.", # type: ignore
-                            bot = self.bot
+                            bot = self.bot # type: ignore
             )
             
             e_2 = basic_embed(title = "Topical Roles",
                             description = f"Press the following buttons to be pinged for a certain topic/niche:\n> - {get_emoji("videogames")} | **Video Games**\n> - {get_emoji("algodoo")} | **Algodoo**\n> - {get_emoji("artandcreatives")} | **Art and Creatives**\n> - {get_emoji("music")} | **Music**\n> - {get_emoji("writingandbooks")} | **Writing and Books**\n> - {get_emoji("sports")} | **Sports**\n> - {get_emoji("pollnotifs")} | **Poll Notifications**\n ", # type: ignore
-                            bot = self.bot
+                            bot = self.bot # type: ignore
             ) 
             
             e_3 = basic_embed(title = "Shades (Level 25) Roles",
                             description = f"Press the following buttons to assign or swap your {shades_role.mention} {get_emoji("shades")} level up role:\n> - {get_emoji("redtie")} | {red_tie_role.mention}\n> - {get_emoji("tangerina")} | {tangerina_role.mention}\n> - {get_emoji("scottishxanadu")} | {scottish_xanadu_role.mention}", # type: ignore
-                            bot = self.bot
+                            bot = self.bot # type: ignore
             )
             
             e_4 = basic_embed(title = "Shades+ (Level 40) Roles",
                             description = f"Press the following buttons to assign or swap your {shades_plus_role.mention} {get_emoji("shadesplus")} level up role:\n> - {get_emoji("saffronshades")} | {saffron_shades_role.mention}\n> - {get_emoji("tealoblobs")} | {tealoblobs_role.mention}\n> - {get_emoji("carminecuffs")} | {carmine_cuffs_role.mention}", # type: ignore
-                            bot = self.bot
+                            bot = self.bot # type: ignore
             )
             
             e_5 = basic_embed(title = "Shades++ (Level 55) Roles",
                             description = f"Press the following buttons to assign or swap your {shades_plus_plus_role.mention} {get_emoji("shadesplusplus")} level up role:\n> - {get_emoji("tobluebs")} | {tobluebs_role.mention}\n> - {get_emoji("blossomblitz")} | {blossom_blitz_role.mention}\n> - {get_emoji("celadoncultist")} | {celadon_cultist_role.mention}", # type: ignore
-                            bot = self.bot
+                            bot = self.bot # type: ignore
             )
             
             for i, e in enumerate([e_1, e_2, e_3, e_4, e_5]):
@@ -350,7 +350,7 @@ class TobsCommands(commands.Cog):
         embed.set_image(url = await upload_asset(self.bot, init_bar)) # type: ignore
         status_msg = await interaction.followup.send(embed = embed, wait = True)
         
-        exporter_path = BASE_DIR.parent / "exporter" / "DiscordChatExporter.Cli"
+        exporter_path = BASE_DIR.parent / "exports" / "exporter" / "DiscordChatExporter.Cli"
         cmd_args = [str(exporter_path), "export", "-t", BOT_TOKEN, "-f", "HtmlDark", "-o", f"{output_dir}/%c.html"]
         
         if media: cmd_args.extend(["--media", "--reuse-media"])
