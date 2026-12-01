@@ -111,26 +111,26 @@ class Automation(commands.Cog):
         for i in range(len(deleted)): await metrics_channel.delete_messages(deleted) # type: ignore
         
         # /about
-        await metrics_channel.send(content = "", file = discord.File(BANNER_FOLDER + r"\about-banner-wide.png")) # type: ignore  
+        await metrics_channel.send(content = "", file = discord.File(BANNER_PATH + r"\about-banner-wide.png")) # type: ignore  
         await send_about(self.bot, guild, channel = metrics_channel)
         
         # /bot-status
         gen_cog = self.bot.get_cog("GeneralCommands")
         uptime = gen_cog.get_uptime() # type: ignore
-        await metrics_channel.send(content = "", file = discord.File(BANNER_FOLDER + r"\statuses-banner-wide.png")) # type: ignore  
+        await metrics_channel.send(content = "", file = discord.File(BANNER_PATH + r"\statuses-banner-wide.png")) # type: ignore  
         await send_bot_status(self.bot, guild, channel = metrics_channel, uptime = uptime)
         
         # /status adder: needs activities plugin, later version
         
         # /leaderboard graphs
-        await metrics_channel.send(content = "", file = discord.File(BANNER_FOLDER + r"\graphs-banner-wide.png")) # type: ignore  
+        await metrics_channel.send(content = "", file = discord.File(BANNER_PATH + r"\graphs-banner-wide.png")) # type: ignore  
         await send_leaderboard_graph(bot = self.bot, guild = guild, channel = metrics_channel)
         
         # /curve graph
         await send_curve_graph(bot = self.bot, guild = guild, channel = metrics_channel)
         
         # /quote
-        await metrics_channel.send(content = "", file = discord.File(BANNER_FOLDER + r"\qotd-banner-wide.png")) # type: ignore  
+        await metrics_channel.send(content = "", file = discord.File(BANNER_PATH + r"\qotd-banner-wide.png")) # type: ignore  
         await send_qotd(bot = self.bot, guild = guild, channel = metrics_channel)
 
     @commands.Cog.listener()
@@ -142,7 +142,7 @@ class Automation(commands.Cog):
         embed = basic_embed(title = "Member Join", description = f"{member.mention} joined **The Toblobs Lounge**!\n> - They are member: **#{sum(1 for m in guild.members if not m.bot)}**.\n> - They've **joined** on: <t:{int(datetime.now().timestamp())}:F>", bot = self.bot) # type: ignore
         embed.set_image(url = "attachments://welcome-image.png")
         
-        await here_we_go_channel.send(content = f"{member.mention}", embed = embed, file = discord.File(BANNER_FOLDER + r"\welcome-banner-wide.png", filename = "welcome-image.png"), allowed_mentions = discord.AllowedMentions(roles = True, users = True)) # type: ignore
+        await here_we_go_channel.send(content = f"{member.mention}", embed = embed, file = discord.File(BANNER_PATH + r"\welcome-banner-wide.png", filename = "welcome-image.png"), allowed_mentions = discord.AllowedMentions(roles = True, users = True)) # type: ignore
     
     @commands.Cog.listener()
     async def on_member_remove(self, member):

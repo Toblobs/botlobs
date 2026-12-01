@@ -177,11 +177,11 @@ class TobsCommands(commands.Cog):
             await asyncio.create_subprocess_exec("systemd-run", f"--unit={unit_name}", "--on-active=2s", "/usr/local/bin/update-botlobs")
             return
 
-    """
-    # /restart
-    @app_commands.command(name = "restart", description = "Restart the bot.")
+    
+    # /metrics-flush
+    @app_commands.command(name = "metrics-flush", description = "Resend startup embeds.")
     @app_commands.describe(send_embeds = "Send the startup embeds in relevant channels.")
-    async def restart(self, interaction: discord.Interaction, send_embeds: bool = True):
+    async def metrics_flush(self, interaction: discord.Interaction, send_embeds: bool = True):
         
         guild = self.bot.get_guild(int(GUILD_ID)) # type: ignore
         toblobs_role = guild.get_role(TOBLOBS_ROLE)
@@ -200,10 +200,10 @@ class TobsCommands(commands.Cog):
                             bot = self.bot
             )
             
-            await metrics_channel.send(content = "", file = discord.File(BANNER_FOLDER + r"\introductions-banner-wide.png")) # type: ignore     
+            await metrics_channel.send(content = "", file = discord.File(BANNER_PATH + r"\introductions-banner-wide.png")) # type: ignore     
             await metrics_channel.send(embed = e, view = self.intro_view) # type: ignore
             
-            await metrics_channel.send(content = "", file = discord.File(BANNER_FOLDER + r"\reaction-roles-banner-wide.png")) # type: ignore     
+            await metrics_channel.send(content = "", file = discord.File(BANNER_PATH + r"\reaction-roles-banner-wide.png")) # type: ignore     
             
             misc_channel = guild.get_channel(1140032670001275000) # type: ignore
             events_channel = guild.get_channel(1140054643729252422) # type: ignore
@@ -259,14 +259,14 @@ class TobsCommands(commands.Cog):
                 view = self.reaction_views[i]
                 await metrics_channel.send(embed = e, view = view) # type: ignore
 
-            #about_me_file = discord.File(BANNER_FOLDER + r"\about-banner-wide.png")
+            #about_me_file = discord.File(BANNER_PATH + r"\about-banner-wide.png")
             #await metrics_channel.send(content = "", file = await upload_asset(self.bot, about_me_file)) # type: ignore     
             
             #await send_about(bot = self.bot, guild = guild, channel = metrics_channel)
             
             # ---
             await interaction.followup.send(embed = basic_embed(title = "Reset", description = f"Bot reset.", bot = self.bot), ephemeral = True) # type: ignore        
-    """
+    
 
 
 async def import_dates():
