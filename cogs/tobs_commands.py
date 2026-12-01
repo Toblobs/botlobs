@@ -211,10 +211,10 @@ class TobsCommands(commands.Cog):
                             bot = self.bot
             )
             
-            await metrics_channel.send(content = "", file = discord.File(BANNER_PATH + r"\introductions-banner-wide.png")) # type: ignore     
+            await metrics_channel.send(content = "", file = discord.File(BANNER_PATH  / "introductions-banner-wide.png")) # type: ignore     
             await metrics_channel.send(embed = e, view = self.intro_view) # type: ignore
             
-            await metrics_channel.send(content = "", file = discord.File(BANNER_PATH + r"\reaction-roles-banner-wide.png")) # type: ignore     
+            await metrics_channel.send(content = "", file = discord.File(BANNER_PATH  / "reaction-roles-banner-wide.png")) # type: ignore     
             
             misc_channel = guild.get_channel(1140032670001275000) # type: ignore
             events_channel = guild.get_channel(1140054643729252422) # type: ignore
@@ -278,8 +278,6 @@ class TobsCommands(commands.Cog):
             # ---
             await interaction.followup.send(embed = basic_embed(title = "Reset", description = f"Bot reset.", bot = self.bot), ephemeral = True) # type: ignore        
     
-
-
 async def import_dates():
     
     timestamps = list(range(1681603200 + 86400, 1773705600 + (2 * 86400), 86400))
