@@ -6,6 +6,8 @@ import time
 from .__init__ import *
 import ast
 
+import pty
+
 import re
 import io
 import asyncio
@@ -360,54 +362,61 @@ class TobsCommands(commands.Cog):
         
         clean_env = os.environ.copy()
         clean_env["NO_COLOR"] = "1"
-        clean_env["TERM"] = "dumb"
-        
-        process = await asyncio.create_subprocess_exec(*cmd_args, stdout = asyncio.subprocess.PIPE, stderr = asyncio.subprocess.PIPE)
-        
+        clean_env["COLUMNS"] = "120"
+
+        master_fd, slave_fd = pty.openpty()
+
+        process = await asyncio.create_subprocess_exec(
+            *cmd_args,
+            stdin = slave_fd,
+            stdout = slave_fd,
+            stderr = asyncio.subprocess.PIPE,
+            env = clean_env,
+            close_fds = True
+        )
+        os.close(slave_fd) 
+
+        loop = asyncio.get_running_loop()
         last_percent = 0.0
         completed_channels = 0
-        last_edit_time = asyncio.get_running_loop().time()
-        
-        assert process.stdout is not None
-        
+        last_edit_time = loop.time()
+
         while True:
-            
-            chunk = await process.stdout.read(256)
-            if not chunk: break
+            try:
+                chunk = await loop.run_in_executor(None, os.read, master_fd, 512)
+                if not chunk:
+                    break
+            except OSError:
+                break
 
             text = chunk.decode("utf-8", errors = "ignore")
-            
-            if "Exporting channel" in text: completed_channels += text.count("Exporting channel")
-            
-            # get DiscordChatExporter outputs
+
+            if "Exporting channel" in text:
+                completed_channels += text.count("Exporting channel")
+
             matches = re.findall(r"(\d+(?:\.\d+)?)%", text)
-            
+
             if matches:
-                
                 raw_percent = float(matches[-1])
-                
                 channel_idx = max(0, min(completed_channels - 1, len(target_channels) - 1))
                 overall_percent = ((channel_idx + (raw_percent / 100.0)) / len(target_channels)) * 100.0
+
+                now = loop.time()
                 
-                now = asyncio.get_running_loop().time()
-                
-                # throttle to every 2.5s
-                if overall_percent > last_percent and (now - last_edit_time) >= 2.5:
-                    
+                if overall_percent > last_percent and (now - last_edit_time) >= 3.0:
                     last_percent = overall_percent
                     last_edit_time = now
 
                     bar_file = discord.File(self.generate_progress_bar(overall_percent), filename = "progress.png")
-                    
                     prog_embed = basic_embed(
                         title = f"Exporting Channels ({overall_percent:.0f}%)",
                         description = f"Exporting {len(target_channels)} channel(s) ({mode_text}) to `{output_dir}/`...",
                         bot = self.bot # type: ignore
                     )
-                    
                     prog_embed.set_image(url = await upload_asset(self.bot, bar_file)) # type: ignore
                     await status_msg.edit(embed = prog_embed)
-        
+
+        os.close(master_fd)
         stderr_bytes = await process.stderr.read() if process.stderr else b""
         return_code = await process.wait()
 
