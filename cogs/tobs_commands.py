@@ -320,21 +320,32 @@ class TobsCommands(commands.Cog):
 
         await interaction.response.defer(ephemeral = True)
         
-        target_channels: list[discord.abc.GuildChannel] = []
-        
+        target_channels: list[discord.abc.GuildChannel | discord.Thread] = []
+
         if channels:
-            
             channel_ids = [int(cid) for cid in re.findall(r"\d{17,20}", channels)]
-            
+
             for cid in channel_ids:
-                ch = guild.get_channel(cid)  # type: ignore
-                if ch: target_channels.append(ch)
-                
+                ch = guild.get_channel_or_thread(cid)
+
+                # 
+                if ch is None:
+                    try:
+                        ch = await guild.fetch_channel(cid)
+                    except (discord.NotFound, discord.Forbidden):
+                        ch = None
+
+                if ch:
+                    target_channels.append(ch) 
+
             if not target_channels:
-                await interaction.followup.send(embed = basic_embed(title = "Error Encountered!", description = "No valid channels found in input.", bot = self.bot)) # type: ignore
+                await interaction.followup.send(
+                    embed = basic_embed(title = "Error Encountered!", description = "No valid channels or threads found in input.", bot = self.bot),  # type: ignore
+                    ephemeral = True
+                )
                 return
-            
-        else: target_channels = [interaction.channel]  # type: ignore
+        else:
+            target_channels = [interaction.channel]  # type: ignore
         
         timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
         output_dir = BASE_DIR.parent / "exports" / timestamp
