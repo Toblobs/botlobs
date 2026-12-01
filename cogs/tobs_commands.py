@@ -316,7 +316,7 @@ class TobsCommands(commands.Cog):
 
             return
 
-        await interaction.response.defer()
+        await interaction.response.defer(ephemeral = True)
         
         target_channels: list[discord.abc.GuildChannel] = []
         
@@ -348,17 +348,24 @@ class TobsCommands(commands.Cog):
         )
         
         embed.set_image(url = await upload_asset(self.bot, init_bar)) # type: ignore
-        status_msg = await interaction.followup.send(embed = embed, wait = True)
+
+        await interaction.followup.send(embed = basic_embed(title = "Export Started", description = "Tracking progress below.", bot = self.bot), ephemeral = True) # type: ignore
+        status_msg = await interaction.channel.send(embed = embed) # type: ignore
         
         exporter_path = BASE_DIR.parent / "exports" / "exporter" / "DiscordChatExporter.Cli"
-        cmd_args = [str(exporter_path), "export", "-t", BOT_TOKEN, "-f", "HtmlDark", "-o", f"{output_dir}/%c.html"]
+        cmd_args = [str(exporter_path), "export", "-t", BOT_TOKEN, "-f", "HtmlDark", "--partition", "25mb", "-o", f"{output_dir}/%c.html"]
         
         if media: cmd_args.extend(["--media", "--reuse-media"])
         for ch in target_channels: cmd_args.extend(["-c", str(ch.id)])
-            
+        
+        clean_env = os.environ.copy()
+        clean_env["NO_COLOR"] = "1"
+        clean_env["TERM"] = "dumb"
+        
         process = await asyncio.create_subprocess_exec(*cmd_args, stdout = asyncio.subprocess.PIPE, stderr = asyncio.subprocess.PIPE)
         
         last_percent = 0.0
+        completed_channels = 0
         last_edit_time = asyncio.get_running_loop().time()
         
         assert process.stdout is not None
@@ -370,14 +377,18 @@ class TobsCommands(commands.Cog):
 
             text = chunk.decode("utf-8", errors = "ignore")
             
+            if "Exporting channel" in text: completed_channels += text.count("Exporting channel")
+            
             # get DiscordChatExporter outputs
             matches = re.findall(r"(\d+(?:\.\d+)?)%", text)
             
             if matches:
                 
-                current_percent = float(matches[-1])
-                now = asyncio.get_running_loop().time()
-
+                raw_percent = float(matches[-1])
+                
+                channel_idx = max(0, min(completed_channels - 1, len(target_channels) - 1))
+                overall_percent = ((channel_idx + (raw_percent / 100.0)) / len(target_channels)) * 100.0
+                
                 # throttle to every 2.5s
                 if current_percent > last_percent and (now - last_edit_time) >= 2.5:
                     
