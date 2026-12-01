@@ -389,16 +389,18 @@ class TobsCommands(commands.Cog):
                 channel_idx = max(0, min(completed_channels - 1, len(target_channels) - 1))
                 overall_percent = ((channel_idx + (raw_percent / 100.0)) / len(target_channels)) * 100.0
                 
+                now = asyncio.get_running_loop().time()
+                
                 # throttle to every 2.5s
-                if current_percent > last_percent and (now - last_edit_time) >= 2.5:
+                if overall_percent > last_percent and (now - last_edit_time) >= 2.5:
                     
-                    last_percent = current_percent
+                    last_percent = overall_percent
                     last_edit_time = now
 
-                    bar_file = discord.File(self.generate_progress_bar(current_percent), filename = "progress.png")
+                    bar_file = discord.File(self.generate_progress_bar(overall_percent), filename = "progress.png")
                     
                     prog_embed = basic_embed(
-                        title = f"Exporting Channels ({current_percent:.0f}%)",
+                        title = f"Exporting Channels ({overall_percent:.0f}%)",
                         description = f"Exporting {len(target_channels)} channel(s) ({mode_text}) to `{output_dir}/`...",
                         bot = self.bot # type: ignore
                     )
