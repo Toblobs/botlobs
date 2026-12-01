@@ -41,8 +41,26 @@ class TobsCommands(commands.Cog):
         self.intro_view = views[0]
         self.reaction_views = [views[1], views[2], views[3], views[4], views[5]]
         
-    ### generally used submodules
-    
+    ### generally used submodule
+    def generate_progress_bar(self, percent: float, size: Tuple[int, int] = (512, 32)) -> io.BytesIO
+
+        gen_cog = self.bot.get_cog("GeneralCommands")
+        
+        width, height = size
+        
+        img = Image.new("RGB", size, (30, 33, 36))
+        fill_width = int(width * max(0.0, min(100.0, percent)) / 100.0)
+
+        if fill_width > 0:
+            
+            gradient = Image.open(gen_cog.generate_color_image(size, ["b775db", "8205c1"]))
+            img.paste(gradient.crop((0, 0, fill_width, height)), (0, 0))
+
+        buffer = io.BytesIO()
+        img.save(buffer, format="PNG")
+        buffer.seek(0)
+        return buffer
+
     ### commands
     
     # /status
@@ -177,7 +195,6 @@ class TobsCommands(commands.Cog):
             await asyncio.create_subprocess_exec("systemd-run", f"--unit={unit_name}", "--on-active=2s", "/usr/local/bin/update-botlobs")
             return
 
-    
     # /metrics-flush
     @app_commands.command(name = "metrics-flush", description = "Resend startup embeds.")
     @app_commands.describe(send_embeds = "Send the startup embeds in relevant channels.")
@@ -276,8 +293,138 @@ class TobsCommands(commands.Cog):
             #await send_about(bot = self.bot, guild = guild, channel = metrics_channel)
             
             # ---
-            await interaction.followup.send(embed = basic_embed(title = "Reset", description = f"Bot reset.", bot = self.bot), ephemeral = True) # type: ignore        
-    
+            await interaction.followup.send(embed = basic_embed(title = "Flushed", description = f"Metrics channel has been flushed.", bot = self.bot), ephemeral = True) # type: ignore        
+
+    # /export
+    @app_commands.command(name = "export", description = "Export channel logs to the Botlobs container.")
+    @app_commands.describe(media = "Whether to add media files to the export.", channels = "Space or comma-separated channel mentions or IDs.")
+    async def export(self, interaction: discord.Interaction, media: bool = False, channels: str | None = None):
+
+        guild = self.bot.get_guild(int(GUILD_ID)) # type: ignore
+        toblobs_role = guild.get_role(TOBLOBS_ROLE) # type: ignore
+
+        if not toblobs_role in interaction.user.roles: # type: ignore
+
+            await interaction.response.send_message(
+                embed = basic_embed(
+                    title = "Error Encountered!",
+                    description = f"This command is reserved for {toblobs_role.mention}.",
+                    bot = self.bot # type: ignore
+                ),
+                ephemeral = True,
+                allowed_mentions = discord.AllowedMentions(roles = True)
+            )
+
+            return
+
+        await interaction.response.defer()
+        
+        target_channels: list[discord.abc.GuildChannel] = []
+        
+        if channels:
+            
+            channel_ids = [int(cid) for cid in re.findall(r"\d{17,20}", channels)]
+            
+            for cid in channel_ids:
+                ch = guild.get_channel(cid)  # type: ignore
+                if ch: target_channels.append(ch)
+                
+            if not target_channels:
+                await interaction.followup.send(embed = basic_embed(title = "Error Encountered!", description = "No valid channels found in input.", bot = self.bot)) # type: ignore
+                return
+            
+        else: target_channels = [interaction.channel]  # type: ignore
+        
+        export_root = Path("/export")
+        timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+        output_dir = export_root / "exports" / timestamp
+        os.makedirs(output_dir, exist_ok = True)
+        
+        mode_text = "with images/media" if media else "text-only"
+        
+        init_bar = discord.File(self.generate_progress_bar(0.0), filename="progress.png")
+        embed = basic_embed(
+            title = "Exporting Channels (0%)",
+            description = f"Exporting {len(target_channels)} channel(s) ({mode_text}) to `{output_dir}/`...",
+            bot = self.bot # type: ignore
+        )
+        
+        embed.set_image(url = await upload_asset(self.bot, init_bar)) # type: ignore
+        status_msg = await interaction.followup.send(embed = embed, wait = True)
+        
+        exporter_path = export_root / "exporter" / "DiscordChatExporter.Cli"
+        cmd_args = [str(exporter_path), "export", "-t", BOT_TOKEN, "-f", "HtmlDark", "-o", f"{output_dir}/%c.html"]
+        
+        if media: cmd_args.extend(["--media", "--reuse-media"])
+        for ch in target_channels: cmd_args.extend(["-c", str(ch.id)])
+            
+        process = await asyncio.create_subprocess_exec(*cmd_args, stdout = asyncio.subprocess.PIPE, stderr = asyncio.subprocess.PIPE)
+        
+        last_percent = 0.0
+        last_edit_time = asyncio.get_running_loop().time()
+        
+        assert process.stdout is not None
+        
+        while True:
+            
+            chunk = await process.stdout.read(256)
+            if not chunk: break
+
+            text = chunk.decode("utf-8", errors = "ignore")
+            
+            # get DiscordChatExporter outputs
+            matches = re.findall(r"(\d+(?:\.\d+)?)%", text)
+            
+            if matches:
+                
+                current_percent = float(matches[-1])
+                now = asyncio.get_running_loop().time()
+
+                # throttle to every 2.5s
+                if current_percent > last_percent and (now - last_edit_time) >= 2.5:
+                    
+                    last_percent = current_percent
+                    last_edit_time = now
+
+                    bar_file = discord.File(self.generate_progress_bar(current_percent), filename = "progress.png")
+                    
+                    prog_embed = basic_embed(
+                        title = f"Exporting Channels ({current_percent:.0f}%)",
+                        description = f"Exporting {len(target_channels)} channel(s) ({mode_text}) to `{output_dir}/`...",
+                        bot = self.bot # type: ignore
+                    )
+                    
+                    prog_embed.set_image(url = await upload_asset(self.bot, bar_file)) # type: ignore
+                    await status_msg.edit(embed = prog_embed)
+        
+        stderr_bytes = await process.stderr.read() if process.stderr else b""
+        return_code = await process.wait()
+
+        # final completion
+        if return_code == 0:
+            
+            done_bar = discord.File(self.generate_progress_bar(100.0), filename = "progress.png")
+            done_embed = basic_embed(
+                title = "Export Complete!",
+                description = f"Saved {len(target_channels)} channel(s) ({mode_text}) to `{output_dir}/`.",
+                bot = self.bot # type: ignore
+            )
+            
+            done_embed.set_image(url = await upload_asset(self.bot, done_bar)) # type: ignore
+            await status_msg.edit(embed = done_embed)
+            
+        else:
+            
+            err_text = stderr_bytes.decode("utf-8", errors = "ignore")[:1800]
+            
+            err_embed = basic_embed(
+                title = "Export Failed!",
+                description = f"```\n{err_text}\n```",
+                bot = self.bot # type: ignore
+            )
+            
+            await status_msg.edit(embed = err_embed)
+        
 async def import_dates():
     
     timestamps = list(range(1681603200 + 86400, 1773705600 + (2 * 86400), 86400))
