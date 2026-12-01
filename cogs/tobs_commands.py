@@ -139,7 +139,7 @@ class TobsCommands(commands.Cog):
     @app_commands.choices(action = [app_commands.Choice(name = "Restart", value = "restart"), app_commands.Choice(name = "Update", value = "update"), app_commands.Choice(name = "Logs", value = "logs"),])
     async def bot(self, interaction: discord.Interaction, action: app_commands.Choice[str], lines: int = 30):
         
-        guild = self.bot.get_guild(int(GUILD_ID))
+        guild = self.bot.get_guild(int(GUILD_ID)) # type: ignore
         toblobs_role = guild.get_role(TOBLOBS_ROLE) # type: ignore
 
         if not toblobs_role in interaction.user.roles: # type: ignore
@@ -148,9 +148,8 @@ class TobsCommands(commands.Cog):
                 embed = basic_embed(
                     title = "Error Encountered!",
                     description = f"This command is reserved for {toblobs_role.mention}.",
-                    bot = self.bot
+                    bot = self.bot, # type: ignore
                 ),
-                ephemeral = True,
                 allowed_mentions = discord.AllowedMentions(roles = True)
             )
 
@@ -168,14 +167,14 @@ class TobsCommands(commands.Cog):
             if process.returncode != 0:
                 
                 error = stderr.decode(errors = "replace")
-                await interaction.followup.send(embed = basic_embed(title = "Error Encountered!", description = f"Could not retrieve Botlobs logs.\n\n```text\n{error[:3000]}\n```", bot = self.bot), ephemeral = True) 
+                await interaction.followup.send(embed = basic_embed(title = "Error Encountered!", description = f"Could not retrieve Botlobs logs.\n\n```text\n{error[:3000]}\n```", bot = self.bot)) 
                 return
 
             logs = stdout.decode(errors = "replace").strip()
             if not logs: logs = "No log entries found."
             logs = logs[-3500:]
 
-            await interaction.followup.send(embed = basic_embed(title = "Botlobs Logs", description = f"Latest **{lines}** journal entries:\n\n```text\n{logs}\n```", bot = self.bot), ephemeral = True)
+            await interaction.followup.send(embed = basic_embed(title = "Botlobs Logs", description = f"Latest **{lines}** journal entries:\n\n```text\n{logs}\n```", bot = self.bot))
 
             return
 
@@ -191,7 +190,7 @@ class TobsCommands(commands.Cog):
             
             unit_name = f"botlobs-discord-update-{interaction.id}"
 
-            await interaction.followup.send(embed = basic_embed(title = "Botlobs", description = "Pulling the latest version from GitHub and restarting Botlobs...", bot = self.bot), ephemeral = True)
+            await interaction.followup.send(embed = basic_embed(title = "Botlobs", description = "Pulling the latest version from GitHub and restarting Botlobs...", bot = self.bot))
             await asyncio.create_subprocess_exec("systemd-run", f"--unit={unit_name}", "--on-active=2s", "/usr/local/bin/update-botlobs")
             return
 
@@ -335,9 +334,8 @@ class TobsCommands(commands.Cog):
             
         else: target_channels = [interaction.channel]  # type: ignore
         
-        export_root = Path("/export")
         timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-        output_dir = export_root / "exports" / timestamp
+        output_dir = BASE_DIR / "exports" / timestamp
         os.makedirs(output_dir, exist_ok = True)
         
         mode_text = "with images/media" if media else "text-only"
@@ -352,7 +350,7 @@ class TobsCommands(commands.Cog):
         embed.set_image(url = await upload_asset(self.bot, init_bar)) # type: ignore
         status_msg = await interaction.followup.send(embed = embed, wait = True)
         
-        exporter_path = export_root / "exporter" / "DiscordChatExporter.Cli"
+        exporter_path = BASE_DIR / "exporter" / "DiscordChatExporter.Cli"
         cmd_args = [str(exporter_path), "export", "-t", BOT_TOKEN, "-f", "HtmlDark", "-o", f"{output_dir}/%c.html"]
         
         if media: cmd_args.extend(["--media", "--reuse-media"])
