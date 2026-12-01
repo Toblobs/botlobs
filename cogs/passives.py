@@ -111,28 +111,30 @@ class Automation(commands.Cog):
         for i in range(len(deleted)): await metrics_channel.delete_messages(deleted) # type: ignore
         
         # /about
-        await metrics_channel.send(content = "", file = discord.File(BANNER_PATH + r"\about-banner-wide.png")) # type: ignore  
+        await metrics_channel.send(content = "", file = discord.File(BANNER_PATH / "about-banner-wide.png")) # type: ignore  
         await send_about(self.bot, guild, channel = metrics_channel)
         
         # /bot-status
         gen_cog = self.bot.get_cog("GeneralCommands")
         uptime = gen_cog.get_uptime() # type: ignore
-        await metrics_channel.send(content = "", file = discord.File(BANNER_PATH + r"\statuses-banner-wide.png")) # type: ignore  
+        await metrics_channel.send(content = "", file = discord.File(BANNER_PATH / "statuses-banner-wide.png")) # type: ignore  
         await send_bot_status(self.bot, guild, channel = metrics_channel, uptime = uptime)
         
         # /status adder: needs activities plugin, later version
         
         # /leaderboard graphs
-        await metrics_channel.send(content = "", file = discord.File(BANNER_PATH + r"\graphs-banner-wide.png")) # type: ignore  
+        await metrics_channel.send(content = "", file = discord.File(BANNER_PATH / "graphs-banner-wide.png")) # type: ignore  
         await send_leaderboard_graph(bot = self.bot, guild = guild, channel = metrics_channel)
         
         # /curve graph
         await send_curve_graph(bot = self.bot, guild = guild, channel = metrics_channel)
         
+        """
         # /quote
-        await metrics_channel.send(content = "", file = discord.File(BANNER_PATH + r"\qotd-banner-wide.png")) # type: ignore  
+        await metrics_channel.send(content = "", file = discord.File(BANNER_PATH / "qotd-banner-wide.png")) # type: ignore  
         await send_qotd(bot = self.bot, guild = guild, channel = metrics_channel)
-
+        """
+        
     @commands.Cog.listener()
     async def on_member_join(self, member):
         
