@@ -335,7 +335,7 @@ class TobsCommands(commands.Cog):
         else: target_channels = [interaction.channel]  # type: ignore
         
         timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-        output_dir = BASE_DIR / "exports" / timestamp
+        output_dir = BASE_DIR.parent / "exports" / timestamp
         os.makedirs(output_dir, exist_ok = True)
         
         mode_text = "with images/media" if media else "text-only"
@@ -350,7 +350,7 @@ class TobsCommands(commands.Cog):
         embed.set_image(url = await upload_asset(self.bot, init_bar)) # type: ignore
         status_msg = await interaction.followup.send(embed = embed, wait = True)
         
-        exporter_path = BASE_DIR / "exporter" / "DiscordChatExporter.Cli"
+        exporter_path = BASE_DIR.parent / "exporter" / "DiscordChatExporter.Cli"
         cmd_args = [str(exporter_path), "export", "-t", BOT_TOKEN, "-f", "HtmlDark", "-o", f"{output_dir}/%c.html"]
         
         if media: cmd_args.extend(["--media", "--reuse-media"])
