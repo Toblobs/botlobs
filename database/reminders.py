@@ -220,6 +220,20 @@ async def trigger_reminder(bot: commands.Bot, row):
                     
                     await delete_reminder(int(row[0]))
                     
+                case "secretsanta":
+                    
+                    try:
+                        
+                        await bot.get_cog("SecretSanta").draw(int(row[4]), int(reminder_info))
+                        await delete_reminder(int(row[0]))
+                    
+                    except discord.NotFound: await delete_reminder(int(row[0]))
+                    
+                    except Exception as e:
+                        
+                        print(f"[!] Secret Santa draw failed, retrying: {e!r}")
+                        await update_reminder_timestamp(int(row[0]), int(datetime.now().timestamp()) + 60)
+                    
                 case "unlock":
                     
                     guild = bot.get_guild(int(GUILD_ID)) # type: ignore
@@ -295,7 +309,7 @@ async def reminder_scheduler(bot: commands.Bot, wakeup: asyncio.Event):
             continue
             
         now = datetime.now()
-        wait_time = (datetime.fromtimestamp(row[2]) - now).seconds # type: ignore
+        wait_time = (datetime.fromtimestamp(row[2]) - now).total_seconds() # type: ignore
             
         if wait_time > 0: 
             
