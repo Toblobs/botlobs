@@ -1,5 +1,6 @@
 import asyncio
 import random
+import re
 
 from datetime import datetime
 
@@ -27,6 +28,15 @@ async def get_entries(message_id: int) -> dict[int, int | None]:
 
     cur = await db.conn.execute("SELECT user_id, recipient_id FROM secret_santa WHERE message_id = ?", (message_id,))
     return dict(await cur.fetchall())
+
+async def get_open_message_id(channel_id: int) -> int | None:
+
+    cur = await db.conn.execute("SELECT message FROM reminders WHERE user_id = ? AND channel_id = ? AND message LIKE 'secretsanta:%' ORDER BY reminder_id DESC LIMIT 1", (BOT_ID, channel_id))
+    row = await cur.fetchone()
+    if not row: return None
+
+    message_id = int(row[0].split(":")[1])
+    return None if any((await get_entries(message_id)).values()) else message_id
 
 class SecretSanta(commands.Cog):
 
@@ -79,6 +89,68 @@ class SecretSanta(commands.Cog):
         self.wakeup.set()
 
         await interaction.followup.send(embed = self.embed("Secret Santa started."), ephemeral = True)
+
+    @app_commands.command(name = "secret-santa-add", description = "Adds members to the Secret Santa open in this channel.")
+    @app_commands.guild_only()
+    @app_commands.describe(members = "Everyone to add, e.g. @person1 @person2 @person3")
+    async def secret_santa_add(self, interaction: discord.Interaction, members: str):
+
+        if not is_moderator(interaction.user):
+
+            await interaction.response.send_message(embed = self.embed("Only moderators and above can add people."), ephemeral = True)
+            return
+
+        found = [interaction.guild.get_member(int(i)) for i in dict.fromkeys(re.findall(r"\d{15,20}", members))]
+        to_add = [m.id for m in found if m and not m.bot]
+        skipped = len(found) - len(to_add)
+
+        if not to_add:
+
+            await interaction.response.send_message(embed = self.embed("No members found. Mention them like `@person1 @person2`."), ephemeral = True)
+            return
+
+        async with self.lock:
+
+            message_id = await get_open_message_id(interaction.channel_id)
+
+            if message_id:
+
+                before = len(await get_entries(message_id))
+                await db.conn.executemany("INSERT OR IGNORE INTO secret_santa(message_id, user_id) VALUES (?,?)", [(message_id, u) for u in to_add])
+                await db.conn.commit()
+                count = len(await get_entries(message_id))
+
+        if not message_id:
+
+            await interaction.response.send_message(embed = self.embed("There's no Secret Santa open in this channel."), ephemeral = True)
+            return
+
+        reply = f"Added `{count - before}` new people.\n> - **Entrants**: `{count}`"
+        if skipped: reply += f"\n> - **Skipped**: `{skipped}` (bots or not in the server)"
+
+        await interaction.response.send_message(embed = self.embed(reply), ephemeral = True)
+
+    @app_commands.command(name = "secret-santa-pool", description = "Shows who has entered the Secret Santa open in this channel.")
+    @app_commands.guild_only()
+    async def secret_santa_pool(self, interaction: discord.Interaction):
+
+        if not is_moderator(interaction.user):
+
+            await interaction.response.send_message(embed = self.embed("Only moderators and above can see the pool."), ephemeral = True)
+            return
+
+        message_id = await get_open_message_id(interaction.channel_id)
+
+        if not message_id:
+
+            await interaction.response.send_message(embed = self.embed("There's no Secret Santa open in this channel."), ephemeral = True)
+            return
+
+        entries = list(await get_entries(message_id))
+        reply = f"**Entrants**: `{len(entries)}`\n" + "\n".join(f"> - <@{u}>" for u in entries[:100])
+        if len(entries) > 100: reply += f"\n...and `{len(entries) - 100}` more."
+
+        await interaction.response.send_message(embed = self.embed(reply), ephemeral = True)
 
     async def draw(self, channel_id: int, message_id: int):
 
