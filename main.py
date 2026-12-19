@@ -12,6 +12,7 @@ from cogs.xp_commands import XPCommands
 from cogs.staff_commands import StaffCommands
 from cogs.fun_commands import FunCommands
 from cogs.tobs_commands import TobsCommands, import_dates
+from cogs.secret_santa import SecretSanta
 
 from cogs.utils.embeds import basic_embed
 from database import XP_ENABLED, dbio, schema, xp, reminders, users
@@ -95,6 +96,7 @@ async def on_ready():
     await bot.add_cog(XPCommands(bot))
     await bot.add_cog(StaffCommands(bot, wakeup))
     await bot.add_cog(FunCommands(bot, wakeup))
+    await bot.add_cog(SecretSanta(bot, wakeup))
     await bot.add_cog(TobsCommands(bot, wakeup, [intro_view] + reaction_views))
 
     # Sync tree

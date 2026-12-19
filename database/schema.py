@@ -71,6 +71,13 @@ async def create_tables():
         user_id INTEGER,
         tie_color TEXT
     );
+
+    CREATE TABLE IF NOT EXISTS secret_santa (
+        message_id INTEGER,
+        user_id INTEGER,
+        recipient_id INTEGER,
+        PRIMARY KEY(message_id, user_id)
+    );
     """)
 
     await db.conn.commit() 
